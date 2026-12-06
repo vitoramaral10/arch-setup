@@ -62,6 +62,7 @@ Os itens marcados com *(desktop)* ou *(servidor)* valem só naquele perfil.
 | Claude Code | CLI em `~/.local/bin` e serviço `claude-remote-control` (sessões abertas de claude.ai/code ou do celular, sem suspender com a tampa fechada) |
 | GitHub | `gh` com chave SSH e identidade do git |
 | `~/.claude` | clone do repositório de configuração e agendamento do `claude-config-sync` |
+| Impressora *(desktop)* | CUPS e driver `escpr` da Epson; cria a fila `Epson-L2150` em `socket://192.168.0.84:9100` se ela estiver ligada (outro IP com `IMPRESSORA_IP=...`) |
 | Flutter *(desktop)* | Flutter e SDK do Android em `~/Android/Sdk`, sem o Android Studio |
 | Visual *(desktop)* | tema Orchis claro e escuro, ícones Tela-circle, papel de parede do Orchis e as extensões User Themes, Blur my Shell, Dash to Dock (embaixo), Just Perfection e AppIndicator (bandeja de ícones) |
 

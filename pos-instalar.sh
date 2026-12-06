@@ -34,8 +34,10 @@ if [[ $PERFIL == desktop ]]; then
     qemu-system-x86 edk2-ovmf virtiofsd gjs
     # Visual do GNOME: compilar o Orchis e completar o CSS dele para o shell atual
     sassc python-gobject
+    cups cups-filters
   )
-  AUR=(claude-desktop google-chrome shelly-bin flutter-bin android-sdk-cmdline-tools-latest)
+  AUR=(claude-desktop google-chrome shelly-bin flutter-bin android-sdk-cmdline-tools-latest
+    epson-inkjet-printer-escpr)
   GRUPOS=kvm,flutter,docker
 fi
 
@@ -100,6 +102,24 @@ if ! tailscale status >/dev/null 2>&1; then
   echo "Abra o link que aparecer e autorize esta máquina na sua conta."
   # --operator deixa usar o comando tailscale sem sudo.
   sudo tailscale up --operator="$USER" --hostname="$(cat /etc/hostname)"
+fi
+
+# --- Impressora (só no desktop) -------------------------------------------------
+
+if [[ $PERFIL == desktop ]]; then
+  passo "Impressora Epson L2150"
+  sudo systemctl enable --now cups
+  # A L2150 se anuncia como L3150 e não fala IPP (porta 631 fechada): porta 9100 com o driver escpr.
+  # O IP vem do DHCP; reserve-o no roteador (MAC 50:57:9c:88:d3:e6).
+  IMPRESSORA_IP=${IMPRESSORA_IP:-192.168.0.84}
+  if lpstat -p Epson-L2150 >/dev/null 2>&1; then
+    :
+  elif timeout 2 bash -c "echo >/dev/tcp/$IMPRESSORA_IP/9100" 2>/dev/null; then
+    sudo lpadmin -p Epson-L2150 -E -v "socket://$IMPRESSORA_IP:9100" -m lsb/usr/epson-inkjet-printer-escpr/Epson-L3150_Series-epson-escpr-en.ppd
+    sudo lpadmin -d Epson-L2150
+  else
+    aviso "Epson fora do ar em $IMPRESSORA_IP: ligue-a e rode de novo (ou IMPRESSORA_IP=... ./pos-instalar.sh)."
+  fi
 fi
 
 # --- GNOME (só no desktop) ------------------------------------------------------
